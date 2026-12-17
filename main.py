@@ -1,27 +1,26 @@
-#!/usr/bin/env python3
-"""The Pillow's Alibi — write the entry text to /output/entry.txt.
+"""Write the pillow's one-line alibi to /output/entry.txt.
 
-Deterministic, standard-library only, no network access. Single UTF-8
-text within the 1-160 character gate.
+The entry is a single funny line in which the pillow defends itself
+against being blamed for its owner's lateness. It must stay within
+the 160-character gate for this bounty.
 """
 
 import os
 from pathlib import Path
 
-LINE = "Your Honor, he snoozed five alarms and hugged me like I owed him money—I'm a pillow, not his parole officer."
+TEXT = (
+    "Your Honor, he snoozed five alarms and hugged me like I owed him "
+    "money—I'm a pillow, not his parole officer."
+)
+MAX_CHARS = 160  # platform gate for this bounty
 
 
 def main() -> None:
-    assert 1 <= len(LINE) <= 160
-    assert "\n" not in LINE
-    assert LINE.endswith(".") and LINE.count(".") == 1  # single sentence
-    output = Path("/output/entry.txt")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("w", encoding="utf-8", newline="\n") as fh:
-        fh.write(LINE + "\n")
-        fh.flush()
-        os.fsync(fh.fileno())
-    os.chmod(output, 0o644)
+    assert len(TEXT) <= MAX_CHARS, f"entry is {len(TEXT)} chars, gate is {MAX_CHARS}"
+    output_path = Path("/output/entry.txt")
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(TEXT + "\n", encoding="utf-8")
+    os.chmod(output_path, 0o644)
 
 
 if __name__ == "__main__":
